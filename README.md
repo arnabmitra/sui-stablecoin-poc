@@ -27,6 +27,11 @@ sui move build
 
 # Deploy to testnet
 sui client publish --gas-budget 100000000
+
+# For YLDS receipt creation (mainnet):
+chmod +x receipt_helper.sh
+source bash_helpers.sh
+ylds_mint USDC ETH $(rand_tx) 1000000  # Generate mint command
 ```
 
 ## 📊 Latest Deployment (Vault System)
@@ -48,6 +53,103 @@ sui client publish --gas-budget 100000000
 - [USDC Vault](https://suiscan.xyz/testnet/object/0x291ad417cb5e1efad1e5ed733fa6360429aab6b54e23843029a310456090df8b)
 - [Successful Mint](https://suiscan.xyz/testnet/tx/G3b3JpnucNiFMryCRYwrwos8KjGwed6bSTGjuwQQh3LV)
 - [Successful Redeem](https://suiscan.xyz/testnet/tx/8W3Q5t4CbUNncAbA28qViy5aPDf1v2xQiXoRK9bCPr8Y)
+
+## 🛠️ YLDS Receipt Helpers
+
+### Quick Receipt Creation Tools
+
+We provide bash helper scripts to easily create receipts for minting YLDS tokens from cross-chain deposits:
+
+#### **Option 1: Full-Featured Script (`receipt_helper.sh`)**
+
+```bash
+# Make executable and run
+chmod +x receipt_helper.sh
+./receipt_helper.sh  # Shows common values and usage
+
+# Convert any string to ASCII vector
+./receipt_helper.sh "CUSTOM_TOKEN"  # Returns: vector<u8>[67,85,83,84,79,77,95,84,79,75,69,78]
+
+# Generate complete mint command
+source ./receipt_helper.sh
+create_mint_command USDC ETH 0x1234abc 1000000
+```
+
+#### **Option 2: One-Liner Functions (`bash_helpers.sh`)**
+
+Add to your `~/.bashrc` or `~/.zshrc` for quick access:
+
+```bash
+# Source the helpers
+source bash_helpers.sh
+
+# Quick ASCII conversion
+ascii "USDC"  # Returns: vector<u8>[85,83,68,67]
+
+# Generate random transaction hash
+rand_tx       # Returns: 0x1d532dd147bb9c74c1cc1a79bf740081
+
+# Create complete mint command
+ylds_mint USDC ETH $(rand_tx) 1000000
+```
+
+### **Common Receipt Examples**
+
+```bash
+# Mint 1 YLDS from USDC deposit on Ethereum
+ylds_mint USDC ETH 0xabcdef123456 1000000
+
+# Mint 0.5 YLDS from USDT deposit on BSC  
+ylds_mint USDT BSC 0x987654321abc 500000
+
+# Mint 2 YLDS from DAI deposit on Polygon
+ylds_mint DAI POLYGON 0xfedcba654321 2000000
+```
+
+### **Receipt Structure Explained**
+
+Each receipt contains:
+- **Asset**: Token type (`USDC`, `USDT`, `DAI`, etc.)
+- **Chain**: Blockchain (`ETH`, `BSC`, `POLYGON`, etc.)
+- **TX Hash**: Unique transaction identifier
+- **Amount**: In smallest units (6 decimals for YLDS)
+- **Recipient**: Sui address to receive YLDS
+- **Timestamp**: When deposit occurred
+
+### **Helper Functions Reference**
+
+| Function | Description | Example |
+|----------|-------------|---------|
+| `ascii "text"` | Convert string to ASCII vector | `ascii "USDC"` |
+| `ylds_mint asset chain tx amount` | Generate mint command | `ylds_mint USDC ETH 0x123 1000000` |
+| `rand_tx` | Generate random tx hash | `rand_tx` |
+| `usdc_eth()` | Quick USDC ASCII vector | `usdc_eth` |
+| `get_timestamp` | Current Unix timestamp | `date +%s` |
+
+### **Mainnet Object IDs**
+
+For YLDS mainnet deployment:
+
+```bash
+# Required object IDs for mint commands
+TREASURY_CAP="0x19333b2de32312bbfdc67f7d1ae73a95cf8e4c1b592e5a92c92fc83212359978"
+RECEIPT_REGISTRY="0x610e67c1031c0a7eea66d6764085280ddb70855944db9eb3bb9cda0d05479412"
+COMPLIANCE_REGISTRY="0x0f0a4e2b058de13959456b0d93e9b5af6f3d0b357c173d64ad9b09beb2d539be"
+PACKAGE_ID="0x1e110392d22a68943fd92ce29f77ac0ba5d04ce256a2f38c04b4c586cd17ccc5"
+```
+
+### **Quick Start Recipe**
+
+```bash
+# 1. Source helpers
+source bash_helpers.sh
+
+# 2. Generate a mint command (0.5 YLDS from USDC)
+ylds_mint USDC ETH $(rand_tx) 500000
+
+# 3. Copy output and execute
+# The command will be ready to run with sui client call
+```
 
 ## 🔧 Usage Examples
 
@@ -227,13 +329,21 @@ sui client object 0x291ad417cb5e1efad1e5ed733fa6360429aab6b54e23843029a310456090
 ### Project Structure
 ```
 my_stablecoin/
-├── Move.toml                     # Package configuration
+├── Move.toml                        # Package configuration
 ├── sources/
-│   └── my_stablecoin.move       # Main contract with vault system
+│   ├── my_stablecoin.move          # Main contract with vault system
+│   └── ylds.move                   # YLDS regulated stablecoin (mainnet)
 ├── tests/
-│   └── my_stablecoin_tests.move # Test suite
-├── GUIDE.md                      # Complete tutorial
-└── README.md                     # This file
+│   └── my_stablecoin_tests.move    # Test suite
+├── service-ylds-crosschain/        # Go event parser service
+│   ├── main.go                     # Main service file
+│   ├── static/                     # Web interface
+│   └── README.md                   # Service documentation
+├── receipt_helper.sh               # Full-featured receipt creation script
+├── bash_helpers.sh                 # One-liner helper functions
+├── GUIDE.md                        # Complete tutorial
+├── YLDS_FLOW_DIAGRAM.md           # YLDS system documentation
+└── README.md                       # This file
 ```
 
 ### � Development Cycle

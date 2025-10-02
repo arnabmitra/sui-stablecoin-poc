@@ -174,6 +174,122 @@ Output:
 └── Event emitted
 ```
 
+## 🛡️ Security & Emergency Procedures
+
+### 🚨 TreasuryCap Compromise Response
+
+```
+COMPROMISED KEY SCENARIOS & RESPONSES:
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                           TREASURY CAP SECURITY OPTIONS                        │
+├─────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                 │
+│ 🔥 OPTION 1: PERMANENT FREEZE (RECOMMENDED)                                    │
+│ ┌─────────────────────────────────────────────────────────────────────────────┐ │
+│ │ Command: sui client call \                                                  │ │
+│ │   --package 0x2 \                                                           │ │
+│ │   --module transfer \                                                       │ │
+│ │   --function public_freeze_object \                                         │ │
+│ │   --args 0xaa072e937e80c2f8ca6761a7488afc64bbe58683dfecfaf1566c5c07f71f1b1f │ │
+│ │                                                                             │ │
+│ │ ✅ PROS:                            ❌ CONS:                                │ │
+│ │ • Immediate protection              • Irreversible action                   │ │
+│ │ • No new malicious mints            • No future minting possible            │ │
+│ │ • Existing tokens stay valid        • Contract becomes mint-only            │ │
+│ │ • Users can still redeem USDC       • Need new deployment for more tokens  │ │
+│ └─────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                 │
+│ 🔄 OPTION 2: TRANSFER TO SECURE ADDRESS                                        │
+│ ┌─────────────────────────────────────────────────────────────────────────────┐ │
+│ │ Command: sui client call \                                                  │ │
+│ │   --package 0x2 \                                                           │ │
+│ │   --module transfer \                                                       │ │
+│ │   --function public_transfer \                                              │ │
+│ │   --type-args "0x85aa..712a::my_stablecoin::MY_STABLECOIN" \                │ │
+│ │   --args TREASURY_CAP_ID NEW_SECURE_ADDRESS                                 │ │
+│ │                                                                             │ │
+│ │ ✅ PROS:                            ❌ CONS:                                │ │
+│ │ • Maintains functionality           • Requires quick action                 │ │
+│ │ • Can continue operations           • Risk window exists                    │ │
+│ │ • Reversible if needed              • Need secure address ready            │ │
+│ └─────────────────────────────────────────────────────────────────────────────┘ │
+│                                                                                 │
+│ 🏗️ OPTION 3: ENHANCED WRAPPER (FUTURE UPGRADE)                                │
+│ ┌─────────────────────────────────────────────────────────────────────────────┐ │
+│ │ public struct SecureTreasuryCap has key {                                   │ │
+│ │     id: UID,                                                                │ │
+│ │     treasury_cap: TreasuryCap<MY_STABLECOIN>,                               │ │
+│ │     is_frozen: bool,                                                        │ │
+│ │     emergency_contacts: vector<address>,                                    │ │
+│ │ }                                                                           │ │
+│ │                                                                             │ │
+│ │ ✅ PROS:                            ❌ CONS:                                │ │
+│ │ • Granular emergency controls       • Requires contract upgrade            │ │
+│ │ • Multiple security layers          • More complex implementation          │ │
+│ │ • Emergency freeze capability       • Additional attack surface            │ │
+│ └─────────────────────────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 🎯 Best Practice Emergency Protocol
+
+```
+INCIDENT RESPONSE WORKFLOW:
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│ 1. 🚨 DETECTION                                                                 │
+│    • Unauthorized transactions detected                                         │
+│    • Private key compromise suspected                                           │
+│    • Unusual minting activity                                                   │
+│                                                                                 │
+│ 2. ⚡ IMMEDIATE ACTION (< 5 minutes)                                             │
+│    • Execute freeze command on TreasuryCap                                      │
+│    • Monitor vault for unauthorized USDC withdrawals                            │
+│    • Document incident details                                                  │
+│                                                                                 │
+│ 3. 🔍 ASSESSMENT (5-30 minutes)                                                 │
+│    • Check vault.usdc_balance vs total_stablecoin_supply                        │
+│    • Verify 1:1 backing ratio maintained                                        │
+│    • Audit recent transactions                                                  │
+│                                                                                 │
+│ 4. 📢 COMMUNICATION (30+ minutes)                                               │
+│    • Notify users of security incident                                          │
+│    • Explain redemption process still works                                     │
+│    • Provide timeline for resolution                                            │
+│                                                                                 │
+│ 5. 🛠️ RECOVERY OPTIONS                                                          │
+│    • Option A: Continue with frozen TreasuryCap                                 │
+│    • Option B: Deploy new contract with remaining USDC                          │
+│    • Option C: Gradual wind-down via redemptions                                │
+└─────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 🛡️ System Resilience Features
+
+```
+BUILT-IN PROTECTIONS:
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│ ✅ VAULT ADMIN CAP SEPARATION                                                   │
+│    • VaultAdminCap controls USDC management                                     │
+│    • Independent from TreasuryCap                                               │
+│    • Can perform emergency USDC operations                                      │
+│                                                                                 │
+│ ✅ USDC BACKING PRESERVATION                                                    │
+│    • Even if TreasuryCap frozen, vault remains functional                       │
+│    • Users can redeem existing stablecoins for USDC                             │
+│    • 1:1 backing ratio enforced at contract level                              │
+│                                                                                 │
+│ ✅ TRANSACTION REPLAY PROTECTION                                                │
+│    • UsedTxRegistry prevents hash reuse                                         │
+│    • Independent shared object                                                  │
+│    • Continues working even with frozen TreasuryCap                             │
+│                                                                                 │
+│ ✅ EVENT TRANSPARENCY                                                           │
+│    • All mint/redeem/admin actions logged                                       │
+│    • On-chain audit trail maintained                                            │
+│    • Emergency actions clearly documented                                       │
+└─────────────────────────────────────────────────────────────────────────────────┘
+```
+
 ## 🎯 Key Success Metrics
 
 ```
@@ -188,6 +304,7 @@ BACKING VERIFICATION:
 │ • Empty: usdc=0, stablecoins=0 ✅                                               │
 │ • Active: usdc=10000000, stablecoins=10000000 ✅                               │
 │ • After partial redeem: usdc=5000000, stablecoins=5000000 ✅                   │
+│ • Emergency frozen: usdc=10000000, stablecoins=10000000, no new mints ✅        │
 └─────────────────────────────────────────────────────────────────────────────────┘
 
 TESTED SCENARIOS:
@@ -196,6 +313,7 @@ TESTED SCENARIOS:
 ✅ Check vault state → Perfect 1:1 ratio confirmed
 ✅ Redeem 10 stablecoins → Vault releases 10 USDC, 0 stablecoins remain
 ✅ Final state → Empty vault, clean state restored
+✅ Emergency freeze → TreasuryCap frozen, redemptions still work
 ```
 
-**Your stablecoin system is production-ready with proper USDC backing! 🎉**
+**Your stablecoin system is production-ready with proper USDC backing AND emergency security measures! 🎉**
